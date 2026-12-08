@@ -1,0 +1,34 @@
+[
+  {
+    "year": "2026",
+    "date": "2026-12-07",
+    "version": "15-13 검토본",
+    "files": [
+      {
+        "title": "A1 고해상도 생태계맵",
+        "type": "PNG",
+        "path": "assets/maps/2026/map.png",
+        "description": "300 dpi · 9,933 × 7,016 px"
+      },
+      {
+        "title": "A1 벡터 생태계맵",
+        "type": "PDF",
+        "path": "downloads/2026/map.pdf",
+        "description": "841 × 594 mm · 가로 인쇄용"
+      },
+      {
+        "title": "공개용 기업 매핑 DB",
+        "type": "XLSX",
+        "path": "downloads/2026/companies.xlsx",
+        "description": "기업별 조회 · 활동별 매핑 · 지원기관"
+      },
+      {
+        "title": "산업 분류체계",
+        "type": "XLSX",
+        "path": "downloads/2026/taxonomy.xlsx",
+        "description": "계층 · 트랙 · 세부분류 코드와 정의"
+      }
+    ],
+    "status": "공개 전 검토용"
+  }
+]
