@@ -21,7 +21,7 @@ function replaceParams(updates){
   history.replaceState(null,'',asURL(route,Object.fromEntries(params)));
   renderedBase=baseKey();
 }
-function baseKey(){const copy=new URLSearchParams(params);copy.delete('detail');copy.delete('kind');return route+'?'+copy}
+function baseKey(){const copy=new URLSearchParams(params);copy.delete('detail');copy.delete('kind');if(route==='about')copy.delete('section');return route+'?'+copy}
 const localPath=u=>typeof u==='string'&&!/^(?:\/|[a-z]+:)/i.test(u)&&!u.includes('..')?u:'';
 const ext=(u,label)=>/^https?:\/\//i.test(u)?'<a class="source" target="_blank" rel="noopener noreferrer" href="'+safe(u)+'">'+safe(label)+'</a>':'';
 const download=(path,text,primary=false)=>'<a class="btn '+(primary?'primary':'')+'" href="'+safe(localPath(path))+'" download>'+icon('down')+safe(text)+'</a>';
@@ -188,18 +188,17 @@ function taxonomy(){
   '<div class="actions"><button class="btn" id="openAll">전체 펼치기</button><button class="btn" id="closeAll">전체 접기</button>'+download('downloads/'+activeYear+'/taxonomy.xlsx','전체 분류표')+'</div><div class="taxonomy">'+layers.map((l,i)=>{const ts=db.taxonomy.filter(t=>t.layer===l.layer);return '<details '+(i===0?'open':'')+'><summary><i class="dot" style="--accent:'+safe(l.color)+'"></i>'+safe(l.layerName)+'<small>'+safe(l.layer)+' · '+ts.length+'개 분야</small></summary>'+rows(ts)+'</details>'}).join('')+'</div>';
   $('#openAll').onclick=()=>$$('.taxonomy details').forEach(x=>x.open=true);$('#closeAll').onclick=()=>$$('.taxonomy details').forEach(x=>x.open=false);
 }
+
 function about(){
-  const b=(h,text)=>'<section class="aboutblock"><h2>'+h+'</h2>'+text+'</section>';
-  main.innerHTML=title('About the research','생태계맵 소개','AI·XR 얼라이언스 차세대기술전략분과의 2026년 산업 조사')+'<div class="aboutgrid">'+
-  b('제작 배경과 목적','<p>안경형 기기 한 대에는 광학 부품, 센서, 운영체제, 개발도구, 서비스가 함께 쓰입니다. 이 지도는 국내외 기업이 그중 어떤 기능을 공급하는지 보여줍니다. 국내 기업의 위치와 조사 범위를 살피고 정책·R&amp;D 기획의 기초자료로 활용하기 위한 연구입니다.</p>')+
-  b('분류체계 수립 과정','<ul><li>7월 14일 제1차 분과회의에서 가치사슬 계층형 구조를 중심으로 의견을 수렴했습니다.</li><li>10월 27일 제2차 회의에서는 기업 배치와 세부분류를 검토했습니다.</li><li>12월에는 위원 의견과 ETRI 수정안을 반영한 VER3에 기업 활동을 재배치하고, 지원생태계 자료를 통합했습니다.</li></ul>')+
-  b('기업 조사와 사업영역별 매핑','<p>공식 회사·제품 자료로 공급 주체와 실제 기능을 확인하고, 그 기능을 세부분류 정의에 대조합니다. 각 활동에는 주요 분류(Primary)를 부여합니다. 별도 근거가 있는 보조 분류(Secondary)와 독립 사업영역의 복수 위치를 함께 기록합니다.</p>')+
-  b('정적맵의 대표기업','<p>각 분야에서 무엇을 공급하는지 설명할 수 있는 제품과 사업 사례를 선정했습니다. 정적맵은 438개 기업을 497개 위치에 표시합니다. 동일 기업이 별도 사업으로 여러 분야에 배치될 수 있으며, 전체 기업은 산업 탐색에서 조회할 수 있습니다.</p>')+
-  b('태그와 AI·XR 특화도','<p>기업 상세에서 기존 공급 역할, 회원사 여부, 활동별 분류를 확인할 수 있습니다. 별 1~3개는 기업 전체 사업에서 AI·XR에 특화된 정도를 나타내며, 별이 많을수록 특화도가 높습니다. 자료가 부족한 기업은 ‘미확정’, 회원 명부와 연결되지 않은 기업은 ‘명부 연결 미확인’으로 표시합니다.</p>')+
-  b('연구 추진체계와 제작진','<p>연구·제작은 AI·XR 얼라이언스 차세대기술전략분과, 운영은 한국가상융합디지털산업협회(MDIA)가 담당합니다. 분과장은 전진수 대표(볼드스텝), 사무국 연구담당자는 남지현 과장입니다. </p><p style="margin-top:8px">제2차 회의 속기록에 등재된 분야 검토위원은 전진수 대표 외 최형욱 대표(라이프스퀘어), 최치원 대표(피앤씨솔루션), 김재혁 대표(레티널), 곽기욱 대표(비햅틱스), 김현배 대표(딥파인), 권오찬 부장(에픽게임즈), 양성빈 팀장·박기주 PM(IITP)입니다. 전체 분과위원과 최종 제작진 표기는 공개 전 확인합니다.</p>')+
-  b('조사 결과를 읽을 때','<p>기업 수는 조사 기준에 맞는 공급기업의 수입니다. 시장 규모·점유율·경쟁력을 이 수치로 직접 판단할 수 없습니다. 매핑 확정기업이 없는 분야에도 실제 공급자가 있을 수 있습니다. 국가 미확인 1곳과 공식 소재지 근거 추가 확인 대상 33곳이 있어 국가별 비교 시 주의가 필요합니다.</p>')+
-  b('갱신과 향후 활용','<p>기업의 제품·서비스 변경과 분과위원의 정정 의견을 반영해 매핑과 분류 정의를 갱신합니다. 연도별 자료를 축적한 뒤 국내 기업의 강점과 추가 조사가 필요한 분야를 살펴보고 정책 과제를 검토할 예정입니다.</p>')+
-  '</div><p class="small" style="margin-top:15px">연구자료　제2차 분과회의 계획·안건자료·속기록, 15-11 r1 통합검증본, 15-12 정적맵 제작기준 및 배치표.</p>';
+  main.replaceChildren(document.getElementById('about-template').content.cloneNode(true));
+}
+function focusAboutSection(){
+  const key = get('section');
+  if (!key) return;
+  const heading = document.getElementById('ab-' + key);
+  if (!heading || !heading.matches('.ab-section h2')) return;
+  heading.focus({preventScroll:true});
+  heading.closest('section').scrollIntoView({block:'start'});
 }
 function archive(){
   main.innerHTML=title('Research archive','자료실','연도별 연구 결과와 공개용 데이터 파일을 내려받을 수 있습니다.')+db.archive.map(a=>'<section class="surface"><div class="year"><h2>'+safe(a.year)+'년 연구 결과</h2><span class="status">'+safe(a.status||'검토용')+'</span></div><p class="small" style="margin-bottom:15px">'+safe(a.version)+' · 기준 '+safe(a.date)+'</p><div class="filegrid">'+a.files.map(f=>(f.pending?'<div class="filecard" aria-disabled="true">':'<a download class="filecard" href="'+safe(localPath(f.path))+'">')+'<span class="type">'+safe(f.type)+'</span><h3>'+safe(f.title)+'</h3><p class="small">'+safe(f.description)+'</p><span class="action">'+(f.pending?'공개 대기':'다운로드 ↓')+'</span>'+(f.pending?'</div>':'</a>')).join('')+'</div></section>').join('');
@@ -230,6 +229,10 @@ function render(){
     document.body.dataset.route=route;$('#globalQuery').value='';
     $$('.bar nav a').forEach(a=>{const active=a.getAttribute('href')==='#'+route;a.classList.toggle('current',active);if(active)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});
     ({map:home,search,explore,taxonomy,about,archive})[route]();document.title=routes[route]+' | '+activeYear+' AI·XR 글로벌 산업 생태계맵';window.scrollTo(0,0);
+  }
+  if(route==='about'){
+    if(get('section'))focusAboutSection();
+    else window.scrollTo(0,0);
   }
   if(get('detail'))profile();else if(dialog.open)dialog.close();
 }
