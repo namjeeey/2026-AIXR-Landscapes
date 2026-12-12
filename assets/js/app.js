@@ -24,7 +24,7 @@ function replaceParams(updates){
 function baseKey(){const copy=new URLSearchParams(params);copy.delete('detail');copy.delete('kind');if(route==='about')copy.delete('section');return route+'?'+copy}
 const localPath=u=>typeof u==='string'&&!/^(?:\/|[a-z]+:)/i.test(u)&&!u.includes('..')?u:'';
 const ext=(u,label)=>/^https?:\/\//i.test(u)?'<a class="source" target="_blank" rel="noopener noreferrer" href="'+safe(u)+'">'+safe(label)+'</a>':'';
-const download=(path,text,primary=false)=>'<a class="btn '+(primary?'primary':'')+'" href="'+safe(localPath(path))+'" download>'+icon('down')+safe(text)+'</a>';
+const download=(path,text,primary=false)=>'<a class="btn '+(primary?'primary':'')+'" href="'+safe(localPath(path)+'?v=1515r2-261212')+'" download>'+icon('down')+safe(text)+'</a>';
 function title(k,t,sub='',end=''){
   return '<div class="head"><div><div class="eyebrow">'+safe(k)+'</div><h1>'+safe(t)+'</h1>'+(sub?'<p class="lede">'+safe(sub)+'</p>':'')+'</div>'+end+'</div>';
 }
@@ -36,7 +36,7 @@ async function load(){
     return window.AIXR_DATA;
   }
   const paths=[...dataFiles.map(k=>'data/'+activeYear+'/'+k+'.json'),'data/archive.json'];
-  const parts=await Promise.all(paths.map(async path=>{const r=await fetch(path);if(!r.ok)throw Error(path);return r.json()}));
+  const parts=await Promise.all(paths.map(async path=>{const r=await fetch(path+'?v=1515r2-261212');if(!r.ok)throw Error(path);return r.json()}));
   return Object.fromEntries([...dataFiles,'archive'].map((k,i)=>[k,parts[i]]));
 }
 function init(){
@@ -44,17 +44,17 @@ function init(){
   acts=new Map();for(const x of db.mappings){if(!acts.has(x.id))acts.set(x.id,[]);acts.get(x.id).push(x)}
   rep=new Set(db.representatives.map(x=>x.id+'|'+x.cell));repIds=new Set(db.representatives.map(x=>x.id));
   layers=[...new Map(db.taxonomy.map(t=>[t.layer,t])).values()];trackList=[...new Map(db.taxonomy.map(t=>[t.track,t])).values()];
-  searchIndex=new Map(db.companies.map(c=>[c.id,norm([c.id,c.name,c.en,...c.aliases,...c.business,...c.products,...c.tags,c.member,c.tier,...acts.get(c.id).flatMap(a=>{const t=cat.get(a.cell);return [a.role,t.id,t.name,t.trackName,t.layerName]})].join(' '))]));
+  searchIndex=new Map(db.companies.map(c=>[c.id,norm([c.id,c.name,c.en,c.country,...c.aliases,...c.business,...c.products,...c.tags,c.member,c.tier,...acts.get(c.id).flatMap(a=>{const t=cat.get(a.cell);return [a.role,t.id,t.name,t.trackName,t.layerName]})].join(' '))]));
 }
 function sidebar(selected=''){
   return layers.map(l=>'<a class="sector '+(selected===l.layer?'selected':'')+'" href="'+asURL('explore',{layer:l.layer})+'"><i style="--accent:'+safe(l.color)+'"></i>'+safe(l.layerName)+'<span class="go">›</span></a>').join('');
 }
 function home(){
   const n=db.metadata.counts;
-  const metrics=[['매핑 확정기업',n.companies,'개사','국내 '+number(n.domestic)+' · 해외 '+number(n.overseas)+' · 미확인 '+n.unknown],['기업별 분야 배치',n.placements,'건','기업과 세부분류의 고유 조합'],['정적맵 대표기업',n.representatives,'개사','분야별 대표 배치 '+number(n.repPlaces)+'건'],['지원생태계 기관',n.support,'곳','기관별 분야 배치 '+number(n.supportPlaces)+'건'],['세부 카테고리',n.categories,'개',n.layers+'개 계층 · '+n.tracks+'개 트랙'],['전체 등록기업',n.registered,'개사','조사 후보 전체 모집단']];
+  const metrics=[['매핑 확정기업',n.companies,'개사','국내 '+number(n.domestic)+' · 해외 '+number(n.overseas)+' · 미확인 '+n.unknown],['기업별 분야 배치',n.placements,'건','기업과 분류코드의 고유 조합'],['정적맵 대표기업',n.representatives,'개사','분야별 대표 배치 '+number(n.repPlaces)+'건'],['지원생태계 기관',n.support,'곳','기관별 분야 배치 '+number(n.supportPlaces)+'건'],['세부 카테고리',n.categories,'개',n.layers+'개 계층 · '+n.tracks+'개 트랙'],['전체 등록기업',n.registered,'개사','조사 후보 전체 모집단']];
   const metricsHTML='<section class="metrics" aria-label="조사 현황">'+metrics.map(([label,v,unit,ex])=>'<div class="metric"><small>'+label+'</small><div><strong>'+number(v)+'</strong><span>'+unit+'</span></div><em>'+ex+'</em></div>').join('')+'</section>';
-  main.innerHTML='<section class="viewer" id="viewer"><div class="viewerbar"><div><div class="eyebrow">Landscape overview</div><h1>전체 생태계맵</h1></div><div class="map-tools"><span class="map-date">검토본 · '+safe(db.metadata.date)+'</span><div class="actions">'+download('assets/maps/'+activeYear+'/map.png','고해상도 PNG')+download('downloads/'+activeYear+'/map.pdf','PDF')+'</div></div></div>'+
-    '<div class="mapbody"><aside class="mapindex"><h3>산업 계층 탐색</h3>'+sidebar()+'</aside><div class="stage" tabindex="0" role="region" aria-label="정적 생태계맵. 방향키로 이동하고 더하기와 빼기로 확대·축소합니다."><img id="poster" draggable="false" src="assets/maps/'+activeYear+'/map.svg" alt="AI·XR 산업 계층별 기업과 지원기관 배치. 대표기업 '+number(n.representatives)+'개사와 지원기관 '+number(n.supportReps)+'곳 수록"></div></div>'+
+  main.innerHTML='<section class="viewer" id="viewer"><div class="viewerbar"><div><div class="eyebrow">Landscape overview</div><h1>전체 생태계맵</h1></div><div class="map-tools"><span class="map-date">15-15 r2 · '+safe(db.metadata.date)+'</span><div class="actions">'+download('assets/maps/'+activeYear+'/map.png','고해상도 PNG')+download('downloads/'+activeYear+'/map.pdf','PDF')+'</div></div></div>'+
+    '<div class="mapbody"><aside class="mapindex"><h3>산업 계층 탐색</h3>'+sidebar()+'</aside><div class="stage" tabindex="0" role="region" aria-label="정적 생태계맵. 방향키로 이동하고 더하기와 빼기로 확대·축소합니다."><img id="poster" draggable="false" src="assets/maps/'+activeYear+'/map.svg?v=1515r2-261212" alt="AI·XR 산업 계층별 기업과 지원기관 배치. 대표기업 '+number(n.representatives)+'개사와 지원기관 '+number(n.supportReps)+'곳 수록"></div></div>'+
     '<div class="toolbar"><span class="small">드래그하여 이동 · 더블클릭하여 확대</span><div class="toolgroup"><button data-map="out" aria-label="축소">−</button><output id="scale" aria-label="화면 맞춤 대비 배율">100%</output><button data-map="in" aria-label="확대">＋</button><button data-map="fit">화면 맞춤</button><button data-map="actual" title="A1 PNG 기준 1픽셀">원본 크기</button><button data-map="full" aria-label="전체화면">'+icon('expand')+'</button></div></div></section>'+
     '<div class="sectionHead survey"><h2>조사 현황</h2><span class="small">기준 '+safe(db.metadata.date)+'</span></div>'+metricsHTML+
     '<div class="below"><p class="small">기업 수는 고유 기업 기준으로 집계하며, 지원기관은 별도로 집계합니다.</p><div class="links"><a class="link" href="#explore">산업 탐색</a><a class="link" href="#search">기업 검색</a></div></div>';
@@ -109,6 +109,7 @@ function companyMatches(c){
   if(!searchIndex.get(c.id).includes(norm(get('q'))))return false;
   const scoped=acts.get(c.id).filter(a=>inArea(cat.get(a.cell))&&(!get('role')||get('role')===a.role));
   if(!scoped.length)return false;
+  if(get('q')&&(get('cell')||get('track')||get('layer'))&&!norm([c.id,c.name,c.en,...c.aliases,c.country,c.member,c.tier,...c.tags,...scoped.flatMap(a=>{const t=cat.get(a.cell);return [a.product,a.role,t.id,t.name,t.trackName,t.layerName]})].join(' ')).includes(norm(get('q'))))return false;
   const selected=scoped.some(a=>rep.has(c.id+'|'+a.cell));
   return !get('rep')||(get('rep')==='yes'?selected:!selected);
 }
@@ -126,7 +127,7 @@ function logo(x,kind){
 const badge=(label,style='')=>'<span class="badge '+style+'">'+safe(label)+'</span>';
 function item(x,kind){
   const isOrg=kind==='org';const flag=isOrg?x.mappings.some(m=>m.representative&&inArea(cat.get(m.cell))):acts.get(x.id).some(m=>rep.has(x.id+'|'+m.cell)&&inArea(cat.get(m.cell)));
-  const g=logo(x,kind),linked=g.startsWith('<a');return '<article class="result">'+(linked?g:'')+'<button class="item" data-id="'+safe(x.id)+'" data-kind="'+kind+'">'+(linked?'':g)+'<div class="pills">'+badge(x.country||x.region,x.region==='국내'?'kr':'')+(flag?badge(isOrg?'정적맵 수록':'대표기업','rep'):'')+'</div><h3>'+safe(x.name)+'</h3><p class="desc">'+safe(isOrg?x.work:(x.products[0]||x.business[0]||x.en))+'</p></button></article>';
+  const g=logo(x,kind),linked=g.startsWith('<a');return '<article class="result">'+(linked?g:'')+'<button class="item" data-id="'+safe(x.id)+'" data-kind="'+kind+'">'+(linked?'':g)+'<div class="pills">'+badge(x.country||x.region,x.region==='국내'?'kr':'')+(flag?badge(isOrg?'정적맵 수록':'대표기업','rep'):'')+'</div><h3>'+safe(x.name)+'</h3><p class="desc">'+safe(isOrg?x.work:(acts.get(x.id).find(a=>inArea(cat.get(a.cell))&&(!get('role')||get('role')===a.role))?.product||x.products[0]||x.business[0]||x.en))+'</p></button></article>';
 }
 function showResults(){
   const output=$('#resultArea');if(!output)return;const o=route==='explore'&&contextLayers().layer==='E';
@@ -184,7 +185,7 @@ function explore(){
 }
 function taxonomy(){
   const rows=ts=>'<div class="scrolltbl"><table><thead><tr><th>분류 코드</th><th>트랙</th><th>세부 카테고리</th><th>정의 및 설명</th></tr></thead><tbody>'+ts.map(t=>'<tr><td class="code">'+safe(t.id)+'</td><td>'+safe(t.track)+' · '+safe(t.trackName)+'</td><td><b>'+safe(t.name)+'</b></td><td>'+safe(t.definition||'정의 미제공')+(t.definitionStatus==='정의 검토 대상'?' '+badge('정의 검토 대상'):'')+'</td></tr>').join('')+'</tbody></table></div>';
-  main.innerHTML=title('Industry taxonomy','산업 분류체계',db.metadata.taxonomyVersion+' · 분류 등록일 '+db.metadata.taxonomyDate+' · '+db.metadata.counts.layers+'개 계층, '+db.metadata.counts.tracks+'개 트랙, '+db.metadata.counts.categories+'개 세부분류')+
+  main.innerHTML=title('Industry taxonomy','산업 분류체계',db.metadata.taxonomyVersion+' · 분류 등록일 '+db.metadata.taxonomyDate+' · '+db.metadata.counts.layers+'개 계층, '+db.metadata.counts.tracks+'개 트랙, '+db.metadata.counts.categories+'개 세부분류 · D02는 별도 독립 트랙')+
   '<div class="actions"><button class="btn" id="openAll">전체 펼치기</button><button class="btn" id="closeAll">전체 접기</button>'+download('downloads/'+activeYear+'/taxonomy.xlsx','전체 분류표')+'</div><div class="taxonomy">'+layers.map((l,i)=>{const ts=db.taxonomy.filter(t=>t.layer===l.layer);return '<details '+(i===0?'open':'')+'><summary><i class="dot" style="--accent:'+safe(l.color)+'"></i>'+safe(l.layerName)+'<small>'+safe(l.layer)+' · '+ts.length+'개 분야</small></summary>'+rows(ts)+'</details>'}).join('')+'</div>';
   $('#openAll').onclick=()=>$$('.taxonomy details').forEach(x=>x.open=true);$('#closeAll').onclick=()=>$$('.taxonomy details').forEach(x=>x.open=false);
 }
@@ -201,7 +202,7 @@ function focusAboutSection(){
   heading.closest('section').scrollIntoView({block:'start'});
 }
 function archive(){
-  main.innerHTML=title('Research archive','자료실','연도별 연구 결과와 공개용 데이터 파일을 내려받을 수 있습니다.')+db.archive.map(a=>'<section class="surface"><div class="year"><h2>'+safe(a.year)+'년 연구 결과</h2><span class="status">'+safe(a.status||'검토용')+'</span></div><p class="small" style="margin-bottom:15px">'+safe(a.version)+' · 기준 '+safe(a.date)+'</p><div class="filegrid">'+a.files.map(f=>(f.pending?'<div class="filecard" aria-disabled="true">':'<a download class="filecard" href="'+safe(localPath(f.path))+'">')+'<span class="type">'+safe(f.type)+'</span><h3>'+safe(f.title)+'</h3><p class="small">'+safe(f.description)+'</p><span class="action">'+(f.pending?'공개 대기':'다운로드 ↓')+'</span>'+(f.pending?'</div>':'</a>')).join('')+'</div></section>').join('');
+  main.innerHTML=title('Research archive','자료실','연도별 연구 결과와 공개용 데이터 파일을 내려받을 수 있습니다.')+db.archive.map(a=>'<section class="surface"><div class="year"><h2>'+safe(a.year)+'년 연구 결과</h2><span class="status">'+safe(a.status||'검토용')+'</span></div><p class="small" style="margin-bottom:15px">'+safe(a.version)+' · 기준 '+safe(a.date)+'</p><div class="filegrid">'+a.files.map(f=>(f.pending?'<div class="filecard" aria-disabled="true">':'<a download class="filecard" href="'+safe(localPath(f.path)+'?v=1515r2-261212')+'">')+'<span class="type">'+safe(f.type)+'</span><h3>'+safe(f.title)+'</h3><p class="small">'+safe(f.description)+'</p><span class="action">'+(f.pending?'공개 대기':'다운로드 ↓')+'</span>'+(f.pending?'</div>':'</a>')).join('')+'</div></section>').join('');
 }
 function openItem(id,kind,button){
   returnTo=button;const obj=Object.fromEntries(params);go(route,{...obj,detail:id,kind});
@@ -217,7 +218,7 @@ function profile(){
   const list=a=>a.length?'<ul>'+a.map(v=>'<li>'+safe(v)+'</li>').join('')+'</ul>':'<p class="small">원장에 등록된 정보 없음</p>';
   const source=(u)=>{try{return ext(u,new URL(u).hostname+' ↗')}catch{return ''}};
   const loc=t=>[t.layerName,t.trackName,t.name].join(' › ');
-  const cards=ms.map(m=>{const c=cat.get(m.cell);return '<div class="mapping"><a class="link" href="'+asURL('explore',{cell:c.id})+'">'+safe(loc(c))+' ↗</a><div class="pills">'+badge(c.id)+(isOrg?'':badge(m.role))+((isOrg?m.representative:rep.has(x.id+'|'+c.id))?badge('정적맵 수록','rep'):'')+'</div><p>'+safe(isOrg?m.work:m.product)+'</p>'+m.sources.map(source).join(' · ')+'</div>'});
+  const cards=ms.map(m=>{const c=cat.get(m.cell);return '<div class="mapping"><a class="link" href="'+asURL('explore',{cell:c.id})+'">'+safe(loc(c))+' ↗</a><div class="pills">'+badge(c.id)+(isOrg?'':badge(m.role))+((isOrg?m.representative:rep.has(x.id+'|'+c.id))?badge('정적맵 수록','rep'):'')+'</div><p>'+safe(isOrg?m.work:m.product)+'</p>'+(m.basis?'<p class="small">'+safe(m.basis)+'</p>':'')+m.sources.map(source).join(' · ')+'</div>'});
   $('#dLabel').textContent=isOrg?'지원기관 상세정보':'기업 상세정보';
   $('#profile').innerHTML=logo(x,kind)+'<h2 id="detailTitle">'+safe(x.name)+'</h2><p class="small">'+safe(uniq([x.en,...(x.aliases||[])]).join(' · '))+'</p><div class="pills">'+badge(x.country||x.region,x.region==='국내'?'kr':'')+(isOrg?badge('지원기관'):badge(x.member)+badge('특화도 '+x.tier)+(repIds.has(x.id)?badge('정적맵 대표기업','rep'):badge('대표기업 미선정')))+'</div><p class="small">'+safe(x.id)+' · 정보 기준일 '+safe(db.metadata.date)+'</p>'+(x.countryReview?'<p class="small">국가 표기는 원장 기준이며, 공식 소재지 근거를 추가 확인 중입니다.</p>':'')+'<h3>'+(isOrg?'지원 기능':'주요 사업')+'</h3>'+(isOrg?'<p>'+safe(x.work)+'</p>':list(x.business)+'<h3>제품·서비스</h3>'+list(x.products)+(x.tags.length?'<h3>공급 역할 태그</h3><div class="pills">'+x.tags.map(t=>badge(t)).join('')+'</div>':''))+
    '<h3>홈페이지·공식 사업 페이지</h3>'+(x.home?ext(x.home,x.home):'<p class="small">원장에 등록된 주소 없음</p>')+'<h3>산업 분류 위치와 근거</h3>'+cards.join('')+(!isOrg&&x.sources.length?'<h3>기업 근거자료</h3><div class="profileLinks">'+x.sources.map(source).join('')+'</div>':'')+(db.logos[kind+':'+id]?.notice?'<p class="small" style="margin-top:16px">'+safe(db.logos[kind+':'+id].notice)+'</p>':'');
